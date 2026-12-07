@@ -18,7 +18,7 @@ Use these checks after each document (Phase 3), for the whole set (Phase 5), and
 ## Whole-set checks
 
 - [ ] `docs/context/README.md` lists every document and the links resolve.
-- [ ] `AGENTS.md` has a `## Project context` section under 25 lines, with the context map and the update rule.
+- [ ] `AGENTS.md` has a `## Project context` section under 25 lines, with the context map and the update rule. Every document in `docs/context/` appears in that map.
 - [ ] No fact is stated in two documents. For example, endpoints appear only in `api.md`, and others link to it.
 - [ ] Terms are used consistently with `glossary.md`.
 - [ ] `features.md` rows point to real files in `codebase-map.md` areas and real tables in `data-model.md`.

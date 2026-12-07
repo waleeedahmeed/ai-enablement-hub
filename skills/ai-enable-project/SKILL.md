@@ -4,7 +4,7 @@ description: Analyzes the current source code folder and generates evidence-base
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.2.2"
+  version: "2.2.3"
 ---
 
 # AI-enable this project

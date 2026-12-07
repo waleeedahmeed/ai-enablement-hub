@@ -4,7 +4,7 @@ description: Builds a project knowledge base in docs/context/ (overview, archite
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.2.2"
+  version: "2.2.3"
 ---
 
 # Onboard this project (step 2: project knowledge base)
@@ -85,7 +85,7 @@ In `update` mode, compare each document's **Last verified** date and **Sources**
 
 1. Write `docs/context/README.md`, the index, as described in the catalog.
 2. In `AGENTS.md`, add or replace a `## Project context` section that contains:
-   - the context map table: the task or area, then the document to read first;
+   - the context map table: the task or area, then the document to read first. It must contain a row for **every** generated document, including `overview.md` and `decisions/`, so tools that only read `AGENTS.md` know each document exists;
    - the rule: "Before working in an area, read its context document. When a change alters routes, tables, folders, features, setup or conventions, update the matching `docs/context/` document in the same change."
 
    Keep this section under 25 lines.
