@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPrompt, parseArgs, parseSelection, parseTargets } from '../cli/ai-enable.mjs';
+import { buildPrompt, parseArgs, parseOnly, parseSelection, parseTargets } from '../cli/ai-enable.mjs';
 
 test('menu selection: multi-select, "all" option, and invalid input', () => {
   assert.deepEqual(parseSelection('3,1', 5, { multi: true, allIndex: 5 }), [0, 2]);
@@ -18,16 +18,25 @@ test('--targets accepts lists and "all", keeps canonical order, rejects unknown 
   assert.throws(() => parseTargets('claude,windsurf'), /Invalid --targets/);
 });
 
-test('argument parsing validates engine and mode values', () => {
-  assert.deepEqual(parseArgs(['--targets', 'codex', '--engine', 'copilot', '--mode', 'audit', '--yes']),
-    { targets: ['codex'], engine: 'copilot', mode: 'audit', yes: true });
+test('--only accepts doc ids (with or without .md) and rejects unknown docs', () => {
+  assert.deepEqual(parseOnly('api.md, data-model'), ['data-model', 'api']);
+  assert.throws(() => parseOnly('api,roadmap'), /Invalid --only/);
+});
+
+test('argument parsing validates values and keeps "create" as an alias of setup', () => {
+  assert.deepEqual(parseArgs(['--targets', 'codex', '--engine', 'copilot', '--mode', 'audit-docs', '--yes']),
+    { targets: ['codex'], engine: 'copilot', mode: 'audit-docs', yes: true });
+  assert.equal(parseArgs(['--mode', 'create']).mode, 'setup');
   assert.throws(() => parseArgs(['--engine', 'vim']), /Invalid --engine/);
+  assert.throws(() => parseArgs(['--mode', 'deploy']), /Invalid --mode/);
   assert.throws(() => parseArgs(['--mode']), /Missing value/);
   assert.throws(() => parseArgs(['--bogus']), /Unknown option/);
 });
 
-test('prompt uses each engine\'s skill invocation syntax', () => {
-  assert.equal(buildPrompt('codex', ['claude', 'codex'], 'create'), '$ai-enable-project targets=claude,codex mode=create');
-  assert.equal(buildPrompt('copilot', ['copilot'], 'update'), '/ai-enable-project targets=copilot mode=update');
-  assert.equal(buildPrompt('ide', ['cursor'], 'audit'), '/ai-enable-project targets=cursor mode=audit');
+test('prompt picks the right skill, invocation syntax and options per mode', () => {
+  assert.equal(buildPrompt('codex', 'setup', { targets: ['claude', 'codex'] }), '$ai-enable-project targets=claude,codex mode=create');
+  assert.equal(buildPrompt('copilot', 'update', { targets: ['copilot'] }), '/ai-enable-project targets=copilot mode=update');
+  assert.equal(buildPrompt('claude', 'onboard', { targets: ['claude'] }), '/onboard-project mode=create');
+  assert.equal(buildPrompt('codex', 'update-docs', { only: ['api'] }), '$onboard-project mode=update only=api');
+  assert.equal(buildPrompt('ide', 'audit-docs'), '/onboard-project mode=audit');
 });

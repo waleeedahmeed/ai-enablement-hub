@@ -6,40 +6,63 @@ How the AI Enablement Hub is built, tested, published and updated.
 
 ```
 ai-enablement-hub/
-├── cli/ai-enable.mjs              # Launcher: menu, detects tools, installs skill, starts the tool
+├── cli/ai-enable.mjs              # Launcher: menu, detects tools, installs both skills, starts the tool
 ├── package.json                   # Makes `npx github:waleeedahmeed/ai-enablement-hub` work (no npm publishing)
-├── skills/ai-enable-project/      # The tool-neutral Agent Skill (the actual logic)
-│   ├── SKILL.md                   # Workflow: options, discovery, interview, plan, generate, validate
-│   └── references/
-│       ├── discovery-checklist.md     # What to read in any codebase
-│       ├── universal-standards.md     # AGENTS.md rules, skills-folder rule, safety rules
-│       ├── targets/                   # One output spec per AI tool
-│       │   ├── claude.md  codex.md  copilot.md  cursor.md
-│       ├── quality-checklist.md       # Validation and audit scoring
-│       └── templates/                 # AGENTS.md + rule/skill/subagent content templates
-├── .claude-plugin/                # Optional: lets Claude Code users install it as a plugin
+├── skills/
+│   ├── ai-enable-project/         # Step 1: AGENTS.md + per-tool AI files
+│   │   ├── SKILL.md               # Workflow: options, discovery, interview, plan, generate, validate, offer step 2
+│   │   └── references/
+│   │       ├── discovery-checklist.md     # What to read in any codebase
+│   │       ├── universal-standards.md     # AGENTS.md rules, skills-folder rule, safety rules
+│   │       ├── targets/                   # One output spec per AI tool
+│   │       │   ├── claude.md  codex.md  copilot.md  cursor.md
+│   │       ├── quality-checklist.md       # Validation and audit scoring
+│   │       └── templates/                 # AGENTS.md + rule/skill/subagent content templates
+│   └── onboard-project/           # Step 2: project knowledge base in docs/context/
+│       ├── SKILL.md               # Workflow: inventory, plan + interview, one document at a time, wire into AGENTS.md
+│       └── references/
+│           ├── doc-catalog.md     # The 14 documents: purpose, sections, evidence, order, size limits
+│           └── doc-quality.md     # Per-document, whole-set and freshness checks; audit format
+├── .claude-plugin/                # Optional: lets Claude Code users install both skills as a plugin
 ├── test/                          # Launcher unit tests (npm test)
 ├── README.md                      # Colleague instructions
 └── docs/MAINTAINER-GUIDE.md
 ```
 
-Three design decisions:
+Design decisions:
 
-1. **One skill, any tool.** The skill follows the open Agent Skills standard (agentskills.io), so the same `SKILL.md` runs in Claude Code, Codex, GitHub Copilot and Cursor. It uses only portable frontmatter and relative file paths.
-2. **The tool doing the analysis and the tools receiving files are separate choices.** "Targets" are the tools you generate files for. The "engine" is whichever AI tool the user has installed to do the analysis.
-3. **Shared core plus per-tool adapters.** Every project gets `AGENTS.md`, which all four tools read. Each selected target adds only its own files, as described in `references/targets/<tool>.md`. Path rules and subagents are defined once and written in each target's format.
+1. **Two focused steps instead of one big run.**
+   - Step 1 creates the always-loaded files: a short `AGENTS.md` and the files for each AI tool.
+   - Step 2 creates the on-demand knowledge base in `docs/context/`, linked from `AGENTS.md` by a context map.
+   - Keeping them separate, and writing one document at a time in step 2, keeps each AI session focused and the output quality high.
+2. **Skills work in any tool.** Both skills follow the open Agent Skills standard (agentskills.io), with only portable frontmatter and relative paths, so they run in Claude Code, Codex, GitHub Copilot and Cursor.
+3. **The tool doing the work and the tools receiving files are separate choices.** "Targets" are the tools you generate files for. The "engine" is whichever AI tool is installed to do the work.
+4. **Shared core plus per-tool adapters.**
+   - Every project gets `AGENTS.md`, which all four tools read.
+   - Each selected target adds only its own files, as described in `references/targets/<tool>.md`.
+   - Path rules and subagents are defined once and written in each target's format.
+5. **Documentation follows common practice.**
+   - arc42 and C4 for architecture views.
+   - An ARCHITECTURE.md-style codebase map.
+   - Diátaxis: explanation, how-to and reference kept separate.
+   - MADR-style ADRs for decisions.
+   - Each document carries "Last verified" and "Sources" lines, so updates and audits can detect stale content.
 
-### Where the launcher installs the skill
+### Where the launcher installs the skills
 
-| Engine | Skill folder | Start command |
+| Engine | Skill folder | Start command (step 1 / step 2) |
 |---|---|---|
-| Claude Code | `~/.claude/skills/` | `claude "/ai-enable-project ..."` |
-| Codex CLI | `~/.agents/skills/` | `codex "$ai-enable-project ..."` |
-| Copilot CLI | `~/.agents/skills/` | `copilot -i "/ai-enable-project ..."` |
+| Claude Code | `~/.claude/skills/` | `claude "/ai-enable-project ..."` / `claude "/onboard-project ..."` |
+| Codex CLI | `~/.agents/skills/` | `codex "$ai-enable-project ..."` / `codex "$onboard-project ..."` |
+| Copilot CLI | `~/.agents/skills/` | `copilot -i "/ai-enable-project ..."` / `copilot -i "/onboard-project ..."` |
 | Grok Build CLI (Cursor) | `~/.agents/skills/` | `grok`, then the user pastes the printed prompt (no starting-prompt option is documented) |
 | IDE chat | both folders | Prints the prompt to paste |
 
-`~/.agents/skills/` is read by Codex, Copilot and Cursor. The launcher re-copies the skill on every run, so users always have the version they just downloaded.
+`~/.agents/skills/` is read by Codex, Copilot and Cursor. The launcher re-copies both skills on every run, so users always have the version they just downloaded. Step 1 continues into step 2 by reading `../onboard-project/SKILL.md`, so the two skills must stay in sibling folders.
+
+## Adding another document type to step 2
+
+Add an entry to `skills/onboard-project/references/doc-catalog.md` (purpose, sections, evidence, position in the order), add its id to `DOC_IDS` in `cli/ai-enable.mjs`, and list it in the README.
 
 ## Adding another AI tool (for example Windsurf or Gemini CLI)
 
@@ -53,7 +76,7 @@ Three design decisions:
 npm test                                                 # launcher unit tests
 node cli/ai-enable.mjs --help
 npx -y @anthropic-ai/claude-code plugin validate .       # Claude plugin manifests
-npx -y skills add . --list                               # skill is discoverable by the skills CLI
+npx -y skills add . --list                               # both skills are discoverable by the skills CLI
 ```
 
 Then run it end to end on two or three real projects (for example a WordPress plugin, a Node or Laravel app, and a small library), using a different engine and set of targets each time:
@@ -107,7 +130,7 @@ Managed settings can register the Claude plugin on every machine:
 ## Release an update
 
 1. Edit the skill or the launcher.
-2. Increase `version` in `package.json`, in `metadata.version` in `SKILL.md`, and in `.claude-plugin/plugin.json`, keeping all three equal.
+2. Increase the version in four places and keep them equal: `version` in `package.json` and in `.claude-plugin/plugin.json`, and `metadata.version` in both `skills/*/SKILL.md` files.
 3. Run the tests, commit and push. Optionally tag the release: `git tag v2.1.0; git push --tags`.
 
 Launcher users get the new version on their next run. `npx skills` users run `npx skills update`. Claude plugin users run `claude plugin update ai-enablement@ai-enablement-hub`.

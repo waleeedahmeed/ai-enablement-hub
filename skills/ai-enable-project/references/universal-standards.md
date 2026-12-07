@@ -5,7 +5,7 @@
 | Layer | Files | Read by |
 |---|---|---|
 | Shared context | `AGENTS.md` (root, plus nested `AGENTS.md` in sub-projects of a monorepo) | Codex, GitHub Copilot, Cursor natively; Claude Code via `@AGENTS.md` import in `CLAUDE.md` |
-| Long reference | `docs/ai/*.md`, linked by plain path | Any tool, on demand |
+| Project knowledge base | `docs/context/*.md` (created by step 2, the `onboard-project` skill), indexed by `docs/context/README.md` and linked from `AGENTS.md` | Any tool, on demand |
 | Shared skills | One skills folder (rule below) | Depends on folder |
 | Tool adapters | Files in each target guide | That tool only |
 

@@ -39,7 +39,9 @@ Generator notes (delete this comment block and the title line above from the out
 <dir>/<sub>/  # <what lives here>
 ```
 
-Entry points: `<path>`. More detail: `docs/ai/architecture.md`.
+Entry points: `<path>`.
+
+<!-- If docs/context/README.md exists (step 2), add the "## Project context" section described in the onboard-project skill. Otherwise omit it. -->
 
 ## Coding conventions
 

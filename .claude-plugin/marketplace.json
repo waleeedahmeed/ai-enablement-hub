@@ -8,7 +8,7 @@
     {
       "name": "ai-enablement",
       "source": "./",
-      "description": "Generate AGENTS.md, CLAUDE.md, Copilot instructions, Cursor rules, skills and subagents from your source code. Run /ai-enable-project in any project."
+      "description": "Step 1: generate AGENTS.md, CLAUDE.md, Copilot instructions, Cursor rules, skills and subagents. Step 2: build a project knowledge base in docs/context/. Run /ai-enable-project, then /onboard-project."
     }
   ]
 }

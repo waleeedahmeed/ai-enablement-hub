@@ -4,7 +4,7 @@ description: Analyzes the current source code folder and generates evidence-base
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # AI-enable this project
@@ -46,7 +46,7 @@ Read `references/discovery-checklist.md` and gather every item it lists.
 
 - For a large codebase (more than ~200 source files, or several apps/packages), split the scan across subagents if your tool supports them: stack and commands, architecture and layout, conventions and testing, and docs/CI/deployment. Each returns facts with the file path that proves each one.
 - Record findings as `fact -> evidence path`. Mark anything uncertain as `UNVERIFIED`.
-- Skip `node_modules`, `vendor`, `dist`, `build`, `.git`, lockfiles, and generated or minified files.
+- Skip folders that aren't project source: dependencies (`node_modules`, `vendor`, `.venv`, `venv`), build output (`dist`, `build`, `out`, `coverage`), temporary or runtime data (`tmp`, `temp`, `.tmp*`, `cache`, `logs`, `uploads`, `backups`), third-party libraries copied into the source tree (a folder with its own `LICENSE`, manifest or `.github`), lockfiles, minified files, binaries, and SQL dumps over 1 MB.
 
 ## Phase 2: Interview (only what the code cannot reveal)
 
@@ -86,7 +86,7 @@ In `audit` mode, output a scored report per selected target using `references/qu
 
 Generate in this order:
 
-1. **Shared layer, always:** `AGENTS.md` using `references/templates/AGENTS.template.md`, plus `docs/ai/architecture.md` if architecture needs more than ~15 lines (link it by plain path).
+1. **Shared layer, always:** `AGENTS.md` using `references/templates/AGENTS.template.md`. Keep architecture to a 5-15 line overview; detailed project documentation is created by step 2 (`onboard-project`) in `docs/context/`. If `docs/context/README.md` already exists, keep or refresh the `## Project context` section that links to it.
 2. **Shared skills:** write each approved skill once, to the skills folder chosen by the rule in `references/universal-standards.md`.
 3. **Each selected target:** create the files its target guide lists, using `references/templates/rule-skill-agent.template.md` for content and the guide's format rules for file names and frontmatter. Render each approved path rule and subagent into that target's format with the same content.
 4. **`.gitignore`:** append the personal/local files listed in the target guides if they are missing.
@@ -107,3 +107,10 @@ Reply with:
 2. `UNVERIFIED` facts, so the user can add them.
 3. For each selected target, the "Verify it loaded" steps from its target guide.
 4. Reminders: review and commit the files; re-run with `mode=update` after major stack or structure changes; edit shared facts in `AGENTS.md` and keep equivalent rules in sync across tools.
+
+## Phase 7: Offer step 2 (project onboarding)
+
+If `docs/context/README.md` doesn't exist and the mode wasn't `audit`, ask: "Do you also want to run step 2, project onboarding? It creates a project knowledge base in `docs/context/` (architecture, codebase map, data model, API, features, conventions, development guide, glossary) so AI tools don't need to search the whole codebase."
+
+- If yes, recommend starting a **new session** for best quality, and give the command for the current tool: `/onboard-project` (Codex: `$onboard-project`). If the user prefers to continue now, read `../onboard-project/SKILL.md` (the sibling skill folder) and follow it.
+- If no, tell them they can run it any time.

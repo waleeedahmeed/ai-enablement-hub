@@ -1,18 +1,13 @@
 # AI Enablement Hub
 
-Make any project folder **AI-enabled** for **Claude Code, OpenAI Codex, GitHub Copilot and Cursor**. Run one command inside your project and choose your AI tools from a menu. The AI tool you already use then reads your source code, asks a few questions, shows a plan, and creates the context files those tools need to give accurate answers.
+Make any project folder **AI-ready** for **Claude Code, OpenAI Codex, GitHub Copilot and Cursor**, in two focused steps:
 
-```
-Which AI tools should this project be AI-enabled for?
-  1) Claude Code
-  2) OpenAI Codex
-  3) GitHub Copilot
-  4) Cursor
-  5) All of the above
-Enter numbers separated by commas: 1,3
-```
+| Step | What it creates | Why |
+|---|---|---|
+| **1. AI tool setup** | `AGENTS.md`, plus files for the AI tools you choose (`CLAUDE.md`, Copilot instructions, Cursor rules, skills, subagents, settings) | Every AI tool loads these automatically, so it knows your stack, commands, conventions and boundaries |
+| **2. Project onboarding** | A project knowledge base in `docs/context/`: architecture, codebase map, data model, API, features, conventions, development guide, glossary and more | AI tools read the right document for a task instead of searching the whole codebase every time |
 
-Everything it writes comes from your actual code or your answers. Nothing is written until you approve the plan.
+Run one command inside your project and pick from a menu. The AI tool you already use reads your source code, asks a few questions, shows a plan, and only writes files after you approve. Everything it writes comes from your actual code or your answers.
 
 ---
 
@@ -20,7 +15,7 @@ Everything it writes comes from your actual code or your answers. Nothing is wri
 
 1. **Node.js 18 or later.** Check with `node --version`. Install from https://nodejs.org if it's missing.
 2. **Internet access to GitHub.** The repository is public, so no GitHub account or sign-in is needed.
-3. **At least one AI coding tool** to do the analysis:
+3. **At least one AI coding tool** to do the work:
 
 | Tool | Install (Windows PowerShell) |
 |---|---|
@@ -32,114 +27,146 @@ Everything it writes comes from your actual code or your answers. Nothing is wri
 
 Sign in to the tool once after installing it, by running `claude`, `codex`, `copilot` or `grok`.
 
-The tool that **does the analysis** doesn't have to be one of the tools you **generate files for**. For example, you can use Copilot CLI to make a project ready for Claude Code and Cursor.
+The tool that **does the work** doesn't have to be one of the tools you **generate files for**. For example, you can use Copilot CLI to make a project ready for Claude Code and Cursor.
 
 ---
 
-## AI-enable a project (each project)
+## Quick start
 
-### 1. Back up your work
+Open a terminal in your project's top-level folder, back it up, and run the launcher:
 
 ```powershell
 cd "C:\path\to\your-project"
-git add -A; git commit -m "Before AI enablement"
-```
-
-Or copy the folder if it doesn't use git.
-
-### 2. Run the command
-
-```powershell
+git add -A; git commit -m "Before AI enablement"      # or copy the folder if it doesn't use git
 npx github:waleeedahmeed/ai-enablement-hub
 ```
 
-This works the same in PowerShell, Command Prompt, macOS and Linux. It always downloads the latest version, so there's nothing to update.
+If Windows PowerShell says scripts are disabled, use `npx.cmd` instead of `npx`. The command always downloads the latest version, so there's nothing to update.
 
-### 3. Answer the three menu questions
+The menu:
 
-| Question | What to choose |
-|---|---|
-| Which AI tools should this project be AI-enabled for? | One or more, e.g. `1,3`, or `5` for all |
-| Which AI tool should analyze the project and write the files? | Any tool installed on your machine (the launcher detects them), or "My IDE chat" |
-| What do you want to do? | Create (first time), Update, or Audit |
+```
+What do you want to do?
+  1) Step 1 - AI tool setup: AGENTS.md + files for the AI tools you choose
+  2) Step 2 - Project onboarding: knowledge base in docs/context/
+  3) Update step 1 files (keeps your edits)
+  4) Update step 2 docs (refreshes stale documents)
+  5) Audit step 1 files (report only, changes nothing)
+  6) Audit step 2 docs (report only, changes nothing)
+```
 
-The launcher installs the skill for the chosen tool and opens that tool in your project. If you picked "My IDE chat", it prints a line to paste into a new agent-mode chat in VS Code or Cursor instead.
-
-### 4. Work with the AI tool
-
-| Phase | What happens | What you do |
-|---|---|---|
-| Discovery | Reads manifests, configs, CI, docs and sample code | Approve read prompts if asked |
-| Interview | Asks up to 8 questions the code can't answer | Answer them |
-| **Plan** | Shows every file it will create, per tool, with reasons | **Review it.** Reply `approve`, or ask for changes |
-| Generate | Writes the files | Approve the write prompts |
-| Validate and report | Checks commands, paths, formats and secrets, then lists the files and anything unverified | Read it |
-
-### 5. Review and commit
-
-1. Read `AGENTS.md` like a new teammate would, and fix anything wrong.
-2. Add the facts listed as **UNVERIFIED** in the report.
-3. Follow the "verify it loaded" steps the report gives for each tool.
-4. Commit the new files.
+Run **step 1 first**, then **step 2**. At the end of step 1 the AI offers to start step 2. For the best quality, start step 2 in a new session.
 
 ---
 
-## What gets created
+## Every command and what it creates
 
-**Every project gets** `AGENTS.md`, the shared project context. Codex, Copilot and Cursor read it directly; Claude Code reads it through `CLAUDE.md`. Large projects may also get `docs/ai/architecture.md`.
+Run all of these inside the project folder.
 
-**Then, for each tool you selected:**
+| # | Command | What happens | Files created or changed |
+|---|---|---|---|
+| 1 | `npx github:waleeedahmeed/ai-enablement-hub --mode setup --targets all` | **Step 1.** Scans the code, interviews you, shows a plan, then writes the AI tool files | `AGENTS.md` and the per-tool files (see Step 1 below) |
+| 2 | `npx github:waleeedahmeed/ai-enablement-hub --mode onboard` | **Step 2.** Builds the knowledge base one document at a time, then links it from `AGENTS.md` | `docs/context/*.md`; adds a "Project context" section to `AGENTS.md` |
+| 3 | `npx github:waleeedahmeed/ai-enablement-hub --mode update --targets all` | Refreshes step 1 files after stack or structure changes, keeping your edits | Modifies existing step 1 files |
+| 4 | `npx github:waleeedahmeed/ai-enablement-hub --mode update-docs` | Finds outdated documents and refreshes only what changed | Modifies `docs/context/*.md` |
+| 5 | `npx github:waleeedahmeed/ai-enablement-hub --mode update-docs --only api,data-model` | Rebuilds only the named documents | Only those documents |
+| 6 | `npx github:waleeedahmeed/ai-enablement-hub --mode audit --targets all` | Scores step 1 files for accuracy, format and safety | None (report only) |
+| 7 | `npx github:waleeedahmeed/ai-enablement-hub --mode audit-docs` | Scores the knowledge base for accuracy and staleness | None (report only) |
+| 8 | `npx github:waleeedahmeed/ai-enablement-hub --install-only` | Installs both skills for every AI tool, then exits | Skill folders in your user profile only |
+
+Inside an AI tool's chat you can call the skills directly. In Codex, use `$` instead of `/`.
+
+| Chat command | Same as |
+|---|---|
+| `/ai-enable-project targets=claude,copilot mode=create` | #1 |
+| `/onboard-project` | #2 |
+| `/onboard-project mode=update only=api` | #5 |
+| `/onboard-project mode=audit` | #7 |
+
+---
+
+## Step 1: AI tool setup
+
+`AGENTS.md` is always created: the shared, always-loaded project brief covering stack, commands, structure, conventions and boundaries. Codex, Copilot and Cursor read it directly; Claude Code reads it through `CLAUDE.md`. Then, for each tool you select:
 
 | Tool | Files |
 |---|---|
 | Claude Code | `CLAUDE.md`, `.claude/rules/*.md`, `.claude/agents/*.md`, `.claude/skills/`, `.claude/settings.json` |
-| OpenAI Codex | Nested `AGENTS.md` per folder, `.agents/skills/`, `.codex/agents/*.toml`, optional `.codex/rules/` |
+| OpenAI Codex | `AGENTS.md` files inside specific folders, `.agents/skills/`, `.codex/agents/*.toml`, optional `.codex/rules/` |
 | GitHub Copilot | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`, `.github/agents/*.agent.md` |
 | Cursor | `.cursor/rules/*.mdc`, `.cursor/agents/*.md` |
 
-Hooks and MCP server config are created only if you approve them during the interview.
+Hooks and MCP server config are created only if you approve them.
+
+## Step 2: Project onboarding (`docs/context/`)
+
+```
+docs/context/
+├── README.md          Index: which document to read for which task (always)
+├── overview.md        What the product does, users and roles, key journeys, business rules
+├── architecture.md    Components, request flow, cross-cutting concerns (Mermaid diagrams)
+├── codebase-map.md    Folder by folder responsibilities, entry points, "to change X look in Y"
+├── conventions.md     Coding patterns per layer, with reference files to copy
+├── development.md     Setup, configuration, run, test, debug, database changes, deploy, adding a feature
+├── glossary.md        Domain terms and what they are called in the code
+├── known-issues.md    Fragile areas, legacy code, gotchas
+├── data-model.md      Tables, relations (ER diagram), migrations          (if there is a database)
+├── api.md             Endpoint index: method, path, handler file, auth    (if there are endpoints)
+├── features.md        Feature, then UI file, backend handler and tables   (if there are more than ~5 features)
+├── security.md        Authentication, roles and permissions, sensitive areas   (if there is auth)
+├── integrations.md    External services and their configuration           (if any)
+└── decisions/         Architecture decision records (ADRs)                (if decisions are confirmed)
+```
+
+Each document starts with **Purpose**, **Read when**, **Last verified** and **Sources** lines, stays under 300-500 lines, and points to files instead of copying code. Step 2 also adds a short **Project context** map to `AGENTS.md`, so every AI tool knows which document to open for a task. It also adds a rule that whoever changes the code updates the matching document.
+
+---
+
+## After each step
+
+1. Read the generated files like a new teammate would, and fix anything wrong.
+2. Fill in anything the report marks as **UNVERIFIED**.
+3. Follow the "verify it loaded" steps in the report.
+4. Commit the files.
+5. Test it: start a new AI session and ask "Using the project context docs, where would I change <a real feature>?" The answer should cite `docs/context/` instead of searching everywhere.
 
 ---
 
 ## Command options
 
-Skip the menu by passing answers directly:
-
-```powershell
-npx github:waleeedahmeed/ai-enablement-hub --targets claude,copilot --engine codex --mode create
-npx github:waleeedahmeed/ai-enablement-hub --targets all --engine claude --mode audit
-npx github:waleeedahmeed/ai-enablement-hub --help
-```
-
 | Option | Values |
 |---|---|
-| `--targets` | `claude`, `codex`, `copilot`, `cursor` (comma-separated) or `all` |
+| `--mode` | `setup` (default), `onboard`, `update`, `update-docs`, `audit`, `audit-docs` |
+| `--targets` | Step 1 only: `claude`, `codex`, `copilot`, `cursor` (comma-separated) or `all` |
+| `--only` | Step 2 only: `codebase-map`, `architecture`, `data-model`, `api`, `features`, `conventions`, `development`, `security`, `integrations`, `glossary`, `overview`, `known-issues`, `decisions` |
 | `--engine` | `claude`, `codex`, `copilot`, `grok`, `cursor` (legacy `cursor-agent`), or `ide` |
-| `--mode` | `create`, `update`, `audit` |
 | `--project` | Project folder (default: current folder) |
 | `--yes` | Skip the uncommitted-changes warning |
-| `--install-only` | Install the skill for all tools and exit |
+| `--install-only` | Install both skills for all tools and exit |
+| `--help` | Show help |
 
 ## Using it without the launcher
 
-The skill is a standard [Agent Skill](https://agentskills.io), so it can also be installed with common tools:
+Both skills are standard [Agent Skills](https://agentskills.io):
 
 ```powershell
 npx skills add waleeedahmeed/ai-enablement-hub -g          # any supported AI tool
 claude plugin install ai-enablement --marketplace waleeedahmeed/ai-enablement-hub   # Claude Code plugin
 ```
 
-Then, in any tool's chat inside your project, type `/ai-enable-project targets=claude,cursor mode=create`. In Codex, type `$ai-enable-project ...` instead.
+Then use the chat commands listed above.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | `npx` isn't recognized | Install Node.js, then reopen the terminal |
+| "running scripts is disabled" | Use `npx.cmd` instead of `npx` |
 | Repository not found | Check the spelling: `waleeedahmeed/ai-enablement-hub`. If a company network blocks GitHub, ask IT to allow `github.com` and `codeload.github.com` |
 | Your AI tool isn't in the menu | Install it and reopen the terminal, or choose "My IDE chat" |
-| The tool doesn't recognize `/ai-enable-project` | Restart the tool. In Codex use `$ai-enable-project`. Or type: "Use the ai-enable-project skill to AI-enable this project" |
-| A generated command is wrong | Edit `AGENTS.md`, or tell the AI "The test command is X; update the AI files" |
+| The tool doesn't recognize `/ai-enable-project` or `/onboard-project` | Restart the tool. In Codex use `$`. Or type: "Use the onboard-project skill on this project" |
+| Step 2 is slow on a big project | Build it in parts: `--mode onboard --only codebase-map,architecture`, then the rest with `--mode update-docs --only ...` |
+| A generated fact is wrong | Edit the file, or tell the AI "X is wrong, it's Y; update the context docs" |
 | You want to undo | If you committed first: `git status` shows the new files; delete them and run `git restore .` |
 
 ---
