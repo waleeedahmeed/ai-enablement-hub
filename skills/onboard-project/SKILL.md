@@ -4,7 +4,7 @@ description: Builds a project knowledge base in docs/context/ (overview, archite
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.1.1"
+  version: "2.1.2"
 ---
 
 # Onboard this project (step 2: project knowledge base)

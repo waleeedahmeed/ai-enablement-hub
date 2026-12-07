@@ -4,7 +4,7 @@ description: Analyzes the current source code folder and generates evidence-base
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.1.1"
+  version: "2.1.2"
 ---
 
 # AI-enable this project
@@ -50,13 +50,15 @@ Read `references/discovery-checklist.md` and gather every item it lists.
 
 ## Phase 2: Interview (only what the code cannot reveal)
 
-Ask at most 8 short questions in one batch, offering your best guess as the default. Cover only gaps, typically:
+This is a separate step from the plan: ask the questions, wait for the answers, then build the plan. Don't fold the questions into the plan approval.
+
+Ask 3-8 short questions in one batch, offering your best guess as the default for each. Cover only gaps, typically:
 
 - Project purpose, business domain and main users, if the README doesn't explain them.
 - Non-negotiable rules, such as "never edit X" or "money values are integers in cents".
 - Protected areas: generated code, legacy modules, or files AI must not touch.
-- Deployment and environment workflow, if not in CI files.
-- Which optional artifacts to generate: path rules, skills, subagents, hooks, MCP config.
+- How the project is run locally, tested and deployed, if no scripts or CI files show it.
+- Which candidate skills and subagents from Phase 1 to generate (default: all candidates), and whether to add hooks or MCP config (default: no).
 
 Skip this phase in `audit` mode.
 
@@ -75,7 +77,7 @@ Present a plan:
 
 1. A file tree of every file to create or modify, marked `NEW` or `MODIFY`, grouped by `Shared` and then by each target.
 2. One line per file stating its purpose and main evidence.
-3. Proposed path-scoped rules, skills and subagents, each justified by a pattern found in the codebase. Propose at most 3 skills and 3 subagents. Define each once; it is rendered into every selected target's format.
+3. Proposed path-scoped rules, skills and subagents. These are part of the default output, not optional extras: propose every one justified by a pattern found in the codebase (at most 3 skills and 3 subagents), and say "none" only when no repeated workflow or distinct review role exists, giving the reason. Typical candidates are skills for adding an endpoint, a page or a database migration, and a project-aware `code-reviewer` subagent. Define each once; it is rendered into every selected target's format.
 4. `UNVERIFIED` facts you plan to leave out.
 
 In `audit` mode, output a scored report per selected target using `references/quality-checklist.md`, then stop.
@@ -112,5 +114,5 @@ Reply with:
 
 If `docs/context/README.md` doesn't exist and the mode wasn't `audit`, ask: "Do you also want to run step 2, project onboarding? It creates a project knowledge base in `docs/context/` (architecture, codebase map, data model, API, features, conventions, development guide, glossary) so AI tools don't need to search the whole codebase."
 
-- If yes, recommend starting a **new session** for best quality, and give the command for the current tool: `/onboard-project` (Codex: `$onboard-project`). If the user prefers to continue now, read `../onboard-project/SKILL.md` (the sibling skill folder) and follow it.
+- If yes, recommend starting a **new session** for best quality, and give the command in the syntax of the AI tool you are running in right now (not the target tools): `$onboard-project` in Codex, `/onboard-project` everywhere else. If the user prefers to continue now, read `../onboard-project/SKILL.md` (the sibling skill folder) and follow it.
 - If no, tell them they can run it any time.
