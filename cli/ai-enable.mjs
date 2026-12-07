@@ -180,10 +180,16 @@ export function buildPrompt(engineId, modeId, { targets = [], only = [] } = {}) 
   return parts.join(' ');
 }
 
+// VS Code ships a "copilot-shim" that only offers to install the real Copilot CLI and can hang; don't treat it as installed.
+export function isRealCommandPath(path) {
+  return !/[\\/]copilot-shim[\\/]/i.test(path);
+}
+
 function findCommand(names) {
   for (const name of names) {
     const r = spawnSync(IS_WIN ? 'where' : 'which', [name], { encoding: 'utf8' });
-    if (r.status === 0 && r.stdout.trim()) return name;
+    if (r.status !== 0) continue;
+    if (r.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).some(isRealCommandPath)) return name;
   }
   return null;
 }

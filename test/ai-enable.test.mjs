@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPrompt, parseArgs, parseOnly, parseSelection, parseTargets } from '../cli/ai-enable.mjs';
+import { buildPrompt, isRealCommandPath, parseArgs, parseOnly, parseSelection, parseTargets } from '../cli/ai-enable.mjs';
+
+test('VS Code copilot-shim is not treated as an installed Copilot CLI', () => {
+  assert.equal(isRealCommandPath('C:\\Users\\me\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\copilot-shim\\copilot.exe'), false);
+  assert.equal(isRealCommandPath('C:\\Users\\me\\AppData\\Local\\Microsoft\\WinGet\\Links\\copilot.exe'), true);
+});
 
 test('menu selection: multi-select, "all" option, and invalid input', () => {
   assert.deepEqual(parseSelection('3,1', 5, { multi: true, allIndex: 5 }), [0, 2]);
