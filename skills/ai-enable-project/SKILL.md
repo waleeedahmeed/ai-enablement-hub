@@ -4,7 +4,7 @@ description: Analyzes the current source code folder and generates evidence-base
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # AI-enable this project
@@ -73,7 +73,7 @@ Read `references/universal-standards.md`, then the target guide for each selecte
 | `copilot` | `references/targets/copilot.md` |
 | `cursor` | `references/targets/cursor.md` |
 
-Present a plan:
+Present the plan as a normal, visible reply message. Don't put it only in your reasoning or squeeze it into the approval question; the user must be able to read every line before approving. The plan contains:
 
 1. A file tree of every file to create or modify, marked `NEW` or `MODIFY`, grouped by `Shared` and then by each target.
 2. One line per file stating its purpose and main evidence.
@@ -82,7 +82,7 @@ Present a plan:
 
 In `audit` mode, output a scored report per selected target using `references/quality-checklist.md`, then stop.
 
-**Stop and wait for explicit approval.** Apply any changes the user requests.
+**Stop and wait for explicit approval.** Ask for it only after the full plan message is visible. Apply any changes the user requests.
 
 ## Phase 4: Generate
 
