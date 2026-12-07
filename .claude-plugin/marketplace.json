@@ -1,0 +1,14 @@
+{
+  "name": "ai-enablement-hub",
+  "description": "Make any project AI-enabled for Claude Code, Codex, GitHub Copilot and Cursor.",
+  "owner": {
+    "name": "Waleed Ahmed"
+  },
+  "plugins": [
+    {
+      "name": "ai-enablement",
+      "source": "./",
+      "description": "Generate AGENTS.md, CLAUDE.md, Copilot instructions, Cursor rules, skills and subagents from your source code. Run /ai-enable-project in any project."
+    }
+  ]
+}

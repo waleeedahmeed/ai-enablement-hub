@@ -1,0 +1,21 @@
+{
+  "name": "ai-enablement-hub",
+  "version": "2.0.0",
+  "description": "Make any project AI-enabled for Claude Code, OpenAI Codex, GitHub Copilot and Cursor. Interactive launcher for the ai-enable-project Agent Skill.",
+  "type": "module",
+  "bin": {
+    "ai-enable": "cli/ai-enable.mjs"
+  },
+  "files": [
+    "cli/",
+    "skills/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "private": true
+}

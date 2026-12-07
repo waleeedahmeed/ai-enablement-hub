@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ai-enablement",
+  "displayName": "AI Enablement",
+  "version": "2.0.0",
+  "description": "Analyzes a source code folder and generates evidence-based AI context files for Claude Code, OpenAI Codex, GitHub Copilot and Cursor (AGENTS.md, CLAUDE.md, rules, skills, subagents).",
+  "author": {
+    "name": "Waleed Ahmed"
+  },
+  "license": "MIT",
+  "keywords": ["agents-md", "claude-md", "copilot-instructions", "cursor-rules", "onboarding", "context-engineering"]
+}
