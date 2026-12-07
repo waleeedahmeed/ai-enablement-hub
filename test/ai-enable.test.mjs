@@ -1,6 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPrompt, isRealCommandPath, parseArgs, parseOnly, parseSelection, parseTargets } from '../cli/ai-enable.mjs';
+import { buildPrompt, engineArgs, isRealCommandPath, parseArgs, parseOnly, parseSelection, parseTargets, quoteWinArg } from '../cli/ai-enable.mjs';
+
+test('auto-approve adds each engine\'s permission flags before the prompt; "ask" adds none', () => {
+  const p = '/ai-enable-project targets=codex mode=create';
+  assert.deepEqual(engineArgs('claude', p, true), ['--permission-mode', 'acceptEdits', p]);
+  assert.deepEqual(engineArgs('codex', '$x', true), ['--approve-for-me', '$x']);
+  const copilot = engineArgs('copilot', p, true);
+  assert.equal(copilot[0], '--allow-all-tools');
+  assert.ok(copilot.includes('--deny-tool=shell(git push)') && copilot.includes('--deny-tool=write(.env)'));
+  assert.deepEqual(copilot.slice(-2), ['-i', p]);
+  assert.ok(!copilot.includes('--allow-all-paths'));
+  assert.deepEqual(engineArgs('copilot', p, false), ['-i', p]);
+  assert.deepEqual(parseArgs(['--approve', 'AUTO']), { approve: 'auto' });
+  assert.throws(() => parseArgs(['--approve', 'yolo']), /Invalid --approve/);
+});
+
+test('Windows quoting wraps arguments with spaces or cmd metacharacters', () => {
+  assert.equal(quoteWinArg('--allow-all-tools'), '--allow-all-tools');
+  assert.equal(quoteWinArg('--deny-tool=shell(git push)'), '"--deny-tool=shell(git push)"');
+  assert.equal(quoteWinArg('--deny-tool=shell(rm)'), '"--deny-tool=shell(rm)"');
+});
 
 test('VS Code copilot-shim is not treated as an installed Copilot CLI', () => {
   assert.equal(isRealCommandPath('C:\\Users\\me\\AppData\\Local\\Programs\\Microsoft VS Code\\bin\\copilot-shim\\copilot.exe'), false);

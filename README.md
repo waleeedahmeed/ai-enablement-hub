@@ -142,6 +142,7 @@ Each document starts with **Purpose**, **Read when**, **Last verified** and **So
 | `--engine` | `claude`, `codex`, `copilot`, `grok`, `cursor` (legacy `cursor-agent`), or `ide` |
 | `--project` | Project folder (default: current folder) |
 | `--yes` | Skip the uncommitted-changes warning |
+| `--approve` | `auto`: the AI tool reads, edits files and runs safe commands inside the project without asking each time. File deletion, `git push`/`reset`/`clean` and `.env` edits stay blocked, and Copilot keeps file access limited to the project folder. `ask`: the tool asks before every action. The menu asks you if you leave it out |
 | `--install-only` | Install both skills for all tools and exit |
 | `--help` | Show help |
 
@@ -167,6 +168,7 @@ Then use the chat commands listed above.
 | The tool doesn't recognize `/ai-enable-project` or `/onboard-project` | Restart the tool. In Codex use `$`. Or type: "Use the onboard-project skill on this project" |
 | Step 2 is slow on a big project | Build it in parts: `--mode onboard --only codebase-map,architecture`, then the rest with `--mode update-docs --only ...` |
 | A generated fact is wrong | Edit the file, or tell the AI "X is wrong, it's Y; update the context docs" |
+| The AI tool asks permission for every command | Choose "Auto-approve" in the menu, or add `--approve auto`. In Cursor/Grok, pick "allow for this session" at the first prompt. You still review the plan before anything is written |
 | You want to undo | If you committed first: `git status` shows the new files; delete them and run `git restore .` |
 
 ---

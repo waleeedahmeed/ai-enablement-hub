@@ -38,6 +38,8 @@ export const DOC_IDS = ['codebase-map', 'architecture', 'data-model', 'api', 'fe
 const MODE_ALIASES = { create: 'setup' };
 
 // Tools that can run the analysis (the "engine"). Independent of the output targets.
+// autoApprove: flags that let the tool edit files and run commands inside the project without asking each time,
+// while still blocking destructive commands, secret files and access outside the project.
 export const ENGINES = {
   claude: {
     label: 'Claude Code',
@@ -45,6 +47,7 @@ export const ENGINES = {
     skillDirs: [join(homedir(), '.claude', 'skills')],
     prefix: '/',
     args: (prompt) => [prompt],
+    autoApprove: ['--permission-mode', 'acceptEdits'],
     install: 'irm https://claude.ai/install.ps1 | iex   (macOS/Linux: curl -fsSL https://claude.ai/install.sh | bash)',
   },
   codex: {
@@ -53,6 +56,7 @@ export const ENGINES = {
     skillDirs: [join(homedir(), '.agents', 'skills')],
     prefix: '$',
     args: (prompt) => [prompt],
+    autoApprove: ['--approve-for-me'],
     install: 'npm install -g @openai/codex',
   },
   copilot: {
@@ -61,6 +65,13 @@ export const ENGINES = {
     skillDirs: [join(homedir(), '.agents', 'skills')],
     prefix: '/',
     args: (prompt) => ['-i', prompt],
+    // File access stays limited to the project folder (path verification remains on).
+    autoApprove: [
+      '--allow-all-tools',
+      '--deny-tool=shell(rm)', '--deny-tool=shell(Remove-Item)', '--deny-tool=shell(del)', '--deny-tool=shell(rmdir)',
+      '--deny-tool=shell(git push)', '--deny-tool=shell(git reset)', '--deny-tool=shell(git clean)',
+      '--deny-tool=write(.env)', '--deny-tool=write(**/.env)',
+    ],
     install: 'winget install GitHub.Copilot   (or: npm install -g @github/copilot)',
   },
   grok: {
@@ -82,6 +93,16 @@ export const ENGINES = {
   },
 };
 
+export function engineArgs(engineId, prompt, autoApprove) {
+  const engine = ENGINES[engineId];
+  return [...(autoApprove && engine.autoApprove ? engine.autoApprove : []), ...engine.args(prompt)];
+}
+
+// Quote an argument for cmd.exe when it contains spaces or shell metacharacters.
+export function quoteWinArg(arg) {
+  return /[\s()&|<>^"]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg;
+}
+
 const IDE_ENGINE = 'ide';
 
 const HELP = `ai-enable ${VERSION} - make this project AI-enabled for Claude Code, Codex, GitHub Copilot and Cursor
@@ -100,6 +121,8 @@ Options (all optional; you are asked for anything missing):
                      (ide = install the skills and print a prompt to paste into VS Code/Cursor chat)
   --project <path>   Project folder (default: current folder)
   --yes              Don't stop for the uncommitted-changes warning
+  --approve <mode>   auto: the AI tool runs reads, edits and safe commands in this project without asking
+                     ask:  the AI tool asks before every action (tool default)
   --install-only     Install/refresh both skills for all tools, then exit
   --help, --version
 `;
@@ -120,6 +143,12 @@ export function parseArgs(argv) {
       case '--only': opts.only = parseOnly(next()); break;
       case '--project': opts.project = next(); break;
       case '--yes': case '-y': opts.yes = true; break;
+      case '--approve': {
+        const v = next().toLowerCase();
+        if (!['auto', 'ask'].includes(v)) throw new Error(`Invalid --approve "${v}". Use: auto, ask`);
+        opts.approve = v;
+        break;
+      }
       case '--install-only': opts.installOnly = true; break;
       case '--help': case '-h': opts.help = true; break;
       case '--version': case '-v': opts.version = true; break;
@@ -317,16 +346,31 @@ async function main() {
       return;
     }
 
+    let autoApprove = false;
+    if (engine !== IDE_ENGINE && ENGINES[engine].autoApprove && !mode.startsWith('audit')) {
+      if (opts.approve) {
+        autoApprove = opts.approve === 'auto';
+      } else if (rl) {
+        const [a] = await ask(rl, 'How should the AI tool ask for permission while it works?', [
+          'Auto-approve - reads, file edits and safe commands inside this project run without asking (recommended)',
+          'Ask before every action (tool default)',
+        ], { defaultIndex: 0 });
+        autoApprove = a === 0;
+      }
+    }
+
     rl?.close();
     console.log(`\nStarting ${ENGINES[engine].label} (${mode}) for ${what}`);
     if (ENGINES[engine].pastePrompt) {
       console.log(`When it opens, type or paste:\n\n  ${prompt}\n`);
+      console.log('Tip: when it asks for permission, choose the "allow for this session" option to avoid repeated prompts.');
     }
-    console.log('Answer its questions, review the plan, and approve it.\n');
-    const args = ENGINES[engine].args(prompt);
-    // Windows CLIs are often .cmd shims, which need a shell; prompts never contain quotes or shell metacharacters.
+    if (autoApprove) console.log('Auto-approve is on: actions inside this project run without asking. Deleting files, git push/reset and .env edits stay blocked.');
+    console.log('You will still be asked the interview questions and to approve the plan before any file is written.\n');
+    const args = engineArgs(engine, prompt, autoApprove);
+    // Windows CLIs are often .cmd shims, which need a shell; arguments are quoted for cmd.exe.
     const result = IS_WIN
-      ? spawnSync([command, ...args.map((a) => (/\s/.test(a) ? `"${a}"` : a))].join(' '), { cwd: project, stdio: 'inherit', shell: true })
+      ? spawnSync([command, ...args.map(quoteWinArg)].join(' '), { cwd: project, stdio: 'inherit', shell: true })
       : spawnSync(command, args, { cwd: project, stdio: 'inherit' });
     process.exitCode = result.status ?? 1;
   } finally {

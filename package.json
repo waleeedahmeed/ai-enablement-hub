@@ -1,6 +1,6 @@
 {
   "name": "ai-enablement-hub",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Make any project AI-enabled for Claude Code, OpenAI Codex, GitHub Copilot and Cursor. Interactive launcher for the ai-enable-project Agent Skill.",
   "type": "module",
   "bin": {
