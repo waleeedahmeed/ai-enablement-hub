@@ -4,7 +4,7 @@ description: Builds a project knowledge base in docs/context/ (overview, archite
 license: MIT
 compatibility: Agent Skills standard. Works in Claude Code, OpenAI Codex, GitHub Copilot (CLI, VS Code) and Cursor. Needs file read and write tools.
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
 ---
 
 # Onboard this project (step 2: project knowledge base)
@@ -54,7 +54,7 @@ Use the inventory to decide which documents in `references/doc-catalog.md` apply
 
 Read `references/doc-catalog.md`.
 
-Present the following as a normal, visible reply message. Don't put it only in your reasoning or squeeze it into a question prompt:
+Present the following as visible text: write it as a normal reply message, and if you then ask with a question or approval tool, also put the complete document list and questions inside that question's message. Some tools, such as GitHub Copilot CLI, only display the question text. Never leave it only in your reasoning:
 
 1. The document list. For each, show `CREATE`, `UPDATE` or `SKIP` with a one-line reason, its main evidence sources, and an estimated size.
 2. Up to 8 short questions in one batch, covering only what the code can't answer:
